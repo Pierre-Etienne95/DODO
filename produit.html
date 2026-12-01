@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Produit · Le Dodo du Seigneur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="images/logo.jpg">
+</head>
+<body>
+<main class="conteneur">
+  <p class="fil"><a href="index.html">Accueil</a> › <a href="index.html#collection">Collection</a> › <span id="fil-nom"></span></p>
+  <div class="produit">
+    <div>
+      <div class="visuel" id="visuel-principal"></div>
+      <div class="miniatures" id="miniatures"></div>
+    </div>
+    <div>
+      <p class="eyebrow" id="famille"></p>
+      <h1 id="nom" style="font-size:2.6rem"></h1>
+      <p><span class="prix-grand" id="prix"></span> <span class="barre" id="prix-barre" style="text-decoration:line-through;color:var(--doux);margin-left:.5rem"></span></p>
+      <p style="color:var(--or-fonce);font-weight:600;margin-top:-.5rem">Prix de précommande −15 % · livraison au printemps</p>
+      <p id="description"></p>
+
+      <div class="choix"><label>Taille</label><div class="pastilles" id="tailles"></div></div>
+      <div class="choix"><label>Coloris : <span id="coloris-nom"></span></label><div class="pastilles coloris" id="coloris"></div></div>
+      <div class="choix qte"><label for="qte" style="margin:0">Quantité</label><input id="qte" type="number" min="1" max="10" value="1"></div>
+
+      <button class="btn btn-prune" id="ajouter" style="width:100%">Ajouter à ma précommande</button>
+      <p class="merci" id="ajoute" hidden>Ajouté ! <a href="panier.html">Voir mon panier</a></p>
+
+      <ul class="reassurance">
+        <li id="matiere"></li>
+        <li>Livraison offerte dès 150 €, retours gratuits sous 30 jours</li>
+        <li>Pas sûr de votre taille ? <a href="diagnostic.html">Faites le diagnostic du sommeil</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="passeport">
+    <p class="eyebrow">Passeport numérique produit</p>
+    <h2 style="font-size:1.8rem">De la fibre à votre lit</h2>
+    <p style="color:var(--doux)">Le QR code tissé sur l'étiquette ouvre cette fiche : chaque étape est vérifiable (loi AGEC, futur passeport numérique européen).</p>
+    <div class="etapes-tracabilite">
+      <div class="etape-t"><div class="rond">1</div><strong>Fibre</strong><br>Coton bio certifié GOTS<br>[Pays d'origine]</div>
+      <div class="etape-t"><div class="rond">2</div><strong>Tissage</strong><br>[Atelier partenaire]<br>Vosges (88)</div>
+      <div class="etape-t"><div class="rond">3</div><strong>Confection</strong><br>[Atelier partenaire]<br>Grand Est</div>
+      <div class="etape-t"><div class="rond">4</div><strong>Entretien</strong><br>Lavage 40 °C<br>Séchage à l'air libre</div>
+    </div>
+  </div>
+
+  <section style="padding:4rem 0">
+    <p class="eyebrow">À associer</p>
+    <h2 style="font-size:1.8rem">Complétez votre lit</h2>
+    <div class="grille" id="associes"></div>
+  </section>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  const id = new URLSearchParams(location.search).get("id");
+  const p = PRODUITS[id] || PRODUITS["parure-royale"];
+  const idProduit = PRODUITS[id] ? id : "parure-royale";
+  let taille = p.tailles[0], coloris = COLORIS[0].nom;
+
+  document.title = p.nom + " · Le Dodo du Seigneur";
+  document.getElementById("fil-nom").textContent = p.nom;
+  document.getElementById("famille").textContent = p.famille === "lit" ? "Linge de lit" : "Linge de bain";
+  document.getElementById("nom").textContent = p.nom;
+  document.getElementById("prix").textContent = euros(prixPrecommande(p.prix));
+  document.getElementById("prix-barre").textContent = euros(p.prix);
+  document.getElementById("description").textContent = p.description;
+  document.getElementById("matiere").textContent = p.matiere + ", tissage et confection dans les Vosges";
+
+  const principal = document.getElementById("visuel-principal");
+  const visuels = [p.visuel, "v-ecru", "v-or", "v-gris"];
+  principal.className = "visuel " + p.visuel; principal.innerHTML = ICONE;
+  document.getElementById("miniatures").innerHTML = visuels.map((v, i) => `<div class="visuel ${v} ${i ? "" : "actif"}" data-v="${v}">${ICONE}</div>`).join("");
+  document.querySelectorAll(".miniatures .visuel").forEach(m => m.onclick = () => {
+    document.querySelectorAll(".miniatures .visuel").forEach(x => x.classList.remove("actif"));
+    m.classList.add("actif"); principal.className = "visuel " + m.dataset.v;
+  });
+
+  const zoneTailles = document.getElementById("tailles");
+  zoneTailles.innerHTML = p.tailles.map((t, i) => `<button class="pastille ${i ? "" : "actif"}">${t}</button>`).join("");
+  zoneTailles.querySelectorAll("button").forEach(b => b.onclick = () => {
+    zoneTailles.querySelectorAll("button").forEach(x => x.classList.remove("actif"));
+    b.classList.add("actif"); taille = b.textContent;
+  });
+
+  const zoneColoris = document.getElementById("coloris");
+  zoneColoris.innerHTML = COLORIS.map((c, i) => `<button class="pastille ${i ? "" : "actif"}" style="background:${c.hex}" title="${c.nom}" aria-label="${c.nom}"></button>`).join("");
+  document.getElementById("coloris-nom").textContent = coloris;
+  zoneColoris.querySelectorAll("button").forEach(b => b.onclick = () => {
+    zoneColoris.querySelectorAll("button").forEach(x => x.classList.remove("actif"));
+    b.classList.add("actif"); coloris = b.title;
+    document.getElementById("coloris-nom").textContent = coloris;
+  });
+
+  document.getElementById("ajouter").onclick = () => {
+    const qte = Math.max(1, Math.min(10, parseInt(document.getElementById("qte").value, 10) || 1));
+    Panier.ajouter(idProduit, taille, coloris, qte);
+    document.getElementById("ajoute").hidden = false;
+  };
+
+  const associes = Object.keys(PRODUITS).filter(k => k !== idProduit).slice(0, 3);
+  document.getElementById("associes").innerHTML = associes.map(carteProduit).join("");
+
+  suivre("view_item", { currency: "EUR", value: prixPrecommande(p.prix), items: [{ item_id: idProduit, item_name: p.nom }] });
+</script>
+</body>
+</html>

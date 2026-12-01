@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Dodo du Seigneur · Linge de lit en coton bio tissé dans les Vosges</title>
+<meta name="description" content="Linge de lit haut de gamme accessible, en percale de coton bio, tissé et confectionné dans les Vosges. Dormez comme un prince.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="images/logo.jpg">
+</head>
+<body>
+
+<main>
+  <section class="heros">
+    <div class="conteneur">
+      <div>
+        <p class="eyebrow">Linge de lit · Tissé dans les Vosges</p>
+        <h1>Le confort royal, sans le protocole.</h1>
+        <p class="intro">Draps, housses et taies en percale de coton bio, confectionnés dans les ateliers vosgiens. Chaque pièce est tracée, de la fibre jusqu'à votre lit.</p>
+        <div class="actions">
+          <a class="btn btn-or" href="diagnostic.html" onclick="suivre('cta_clic',{cta:'heros_diagnostic'})">Faire mon diagnostic du sommeil</a>
+          <a class="btn btn-contour" href="produit.html?id=parure-royale" onclick="suivre('cta_clic',{cta:'heros_parure'})">Découvrir la Parure Royale</a>
+        </div>
+      </div>
+      <img src="images/logo.jpg" alt="Logo Le Dodo du Seigneur : un oreiller couronné, « Dormez comme un prince »">
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur arguments">
+      <div class="argument"><strong>Coton bio certifié</strong>Une percale de 80 fils/cm², fraîche et respirante.</div>
+      <div class="argument"><strong>Tissé dans les Vosges</strong>Le savoir-faire du premier bassin textile français.</div>
+      <div class="argument"><strong>Traçable</strong>Un QR code sur l'étiquette raconte l'histoire de chaque pièce.</div>
+      <div class="argument"><strong>Sans stock dormant</strong>Production en petites séries, sur précommande.</div>
+    </div>
+  </section>
+
+  <section class="alt" id="collection">
+    <div class="conteneur">
+      <p class="eyebrow">La collection</p>
+      <h2>Première série, en précommande</h2>
+      <p style="max-width:40rem;color:var(--doux)">Trois coloris royaux, écru, prune et champagne. Les prix affichés incluent la remise de précommande.</p>
+      <div class="grille" id="grille"></div>
+    </div>
+  </section>
+
+  <section class="histoire" id="histoire">
+    <div class="conteneur">
+      <div>
+        <img src="images/musee-vosges.jpg" alt="Cardeuse à coton ancienne exposée dans un musée du textile des Vosges" loading="lazy">
+        <p class="legende">Cardeuse à coton · [Nom du musée], Vosges</p>
+      </div>
+      <div>
+        <p class="eyebrow">Notre histoire</p>
+        <h2>Un siècle de coton vosgien</h2>
+        <p>Pendant plus de cent ans, les vallées des Vosges ont filé, tissé et confectionné le linge de maison de toute la France. Épinal, Gérardmer : ces noms sont encore synonymes de draps qui durent.</p>
+        <p>Le Dodo du Seigneur s'appuie sur ces ateliers pour proposer un linge de lit de grande qualité, vendu en direct, sans intermédiaire. Le résultat : un prix juste pour un savoir-faire rare.</p>
+        <p>Et parce qu'on ne fait plus confiance sur parole, chaque pièce porte un passeport numérique : origine de la fibre, lieu de tissage, conseils d'entretien.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sombre teaser">
+    <div class="conteneur">
+      <p class="eyebrow">Diagnostic du sommeil</p>
+      <h2>Quel dormeur êtes-vous ?</h2>
+      <p>Quatre questions sur votre chambre et vos nuits, et nous vous recommandons le linge qui vous correspond. Une minute, promis.</p>
+      <a class="btn btn-or" href="diagnostic.html" onclick="suivre('cta_clic',{cta:'teaser_diagnostic'})">Commencer le diagnostic</a>
+    </div>
+  </section>
+
+  <section>
+    <div class="conteneur">
+      <p class="eyebrow">Ils ont testé les prototypes</p>
+      <h2>Des nuits de prince</h2>
+      <div class="avis-grille">
+        <div class="avis"><div class="etoiles">★★★★★</div><p>[Avis client à recueillir lors des tests]</p><strong>[Prénom], Nancy</strong></div>
+        <div class="avis"><div class="etoiles">★★★★★</div><p>[Avis client à recueillir lors des tests]</p><strong>[Prénom], Metz</strong></div>
+        <div class="avis"><div class="etoiles">★★★★★</div><p>[Avis client à recueillir lors des tests]</p><strong>[Prénom], Épinal</strong></div>
+      </div>
+      <p class="note-demo">Emplacements réservés aux vrais retours des 3 tests clients prévus.</p>
+    </div>
+  </section>
+
+  <section class="alt newsletter">
+    <div class="conteneur">
+      <p class="eyebrow">La lettre du Seigneur</p>
+      <h2>Soyez prévenu de la prochaine série</h2>
+      <form id="form-newsletter">
+        <input type="email" required placeholder="Votre adresse e-mail" aria-label="Adresse e-mail">
+        <button class="btn btn-prune" type="submit">Je m'inscris</button>
+      </form>
+      <p class="merci" id="merci-newsletter" hidden>Merci ! Vous êtes sur la liste.</p>
+    </div>
+  </section>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  document.getElementById("grille").innerHTML = Object.keys(PRODUITS).map(carteProduit).join("");
+  suivre("view_item_list", { item_list_name: "collection_accueil" });
+  document.getElementById("form-newsletter").addEventListener("submit", e => {
+    e.preventDefault();
+    suivre("newsletter_inscription", { emplacement: "accueil" });
+    e.target.hidden = true;
+    document.getElementById("merci-newsletter").hidden = false;
+  });
+</script>
+</body>
+</html>

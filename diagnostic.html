@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diagnostic du sommeil · Le Dodo du Seigneur</title>
+<meta name="description" content="Quatre questions pour trouver le linge de lit qui vous correspond.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="images/logo.jpg">
+</head>
+<body>
+<main class="conteneur diag">
+  <p class="eyebrow">Diagnostic du sommeil</p>
+  <p id="etape-texte" style="color:var(--doux);margin:0">Question 1 sur 4</p>
+  <div class="progression"><div id="barre"></div></div>
+
+  <div class="question" id="question"></div>
+
+  <div class="resultat" id="resultat">
+    <span class="profil" id="profil"></span>
+    <h2 id="titre-resultat"></h2>
+    <p id="texte-resultat" style="color:var(--doux)"></p>
+    <div class="carte-reco">
+      <div class="visuel v-prune" style="aspect-ratio:1" id="visuel-reco"></div>
+      <div>
+        <p class="eyebrow">Notre recommandation</p>
+        <h3 style="font-size:1.6rem">Parure Royale</h3>
+        <p id="reco-detail"></p>
+        <a class="btn btn-prune" id="lien-reco" href="produit.html?id=parure-royale">Voir ma parure</a>
+      </div>
+    </div>
+    <form id="form-profil" style="display:flex;gap:.8rem;flex-wrap:wrap">
+      <input type="email" required placeholder="Recevoir mon profil par e-mail" aria-label="Adresse e-mail" style="flex:1;min-width:240px">
+      <button class="btn btn-or" type="submit">Envoyer</button>
+    </form>
+    <p class="merci" id="merci-profil" hidden>C'est noté, votre profil arrive dans votre boîte mail.</p>
+    <button class="lien-retour" onclick="recommencer()">Refaire le diagnostic</button>
+  </div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  /* Les réponses sont des "zero-party data" : le client les donne lui-même.
+     Elles servent à recommander le bon produit, puis à segmenter le CRM
+     (ex. relance linge de bain à J+90, rappel de renouvellement). */
+  const QUESTIONS = [
+    { cle: "temperature", titre: "Quelle est la température de votre chambre la nuit ?", options: [
+      { v: "chaude", ico: "🔥", t: "Plutôt chaude", s: "Plus de 20 °C, je repousse souvent la couette" },
+      { v: "temperee", ico: "🌤️", t: "Tempérée", s: "Entre 17 et 20 °C" },
+      { v: "fraiche", ico: "❄️", t: "Plutôt fraîche", s: "Moins de 17 °C, j'aime m'emmitoufler" } ] },
+    { cle: "sensation", titre: "Quelle sensation recherchez-vous en vous glissant dans vos draps ?", options: [
+      { v: "fraicheur", ico: "🍃", t: "La fraîcheur nette", s: "Un toucher sec et mat, comme à l'hôtel" },
+      { v: "douceur", ico: "☁️", t: "La douceur enveloppante", s: "Un toucher doux et chaleureux" },
+      { v: "legerete", ico: "🪶", t: "La légèreté", s: "Presque rien sur la peau" } ] },
+    { cle: "matelas", titre: "Quelle est la taille de votre matelas ?", options: [
+      { v: "140x190", ico: "🛏️", t: "140 × 190 cm", s: "Lit deux places classique" },
+      { v: "160x200", ico: "👑", t: "160 × 200 cm", s: "Lit Queen size" },
+      { v: "autre", ico: "📏", t: "Une autre taille", s: "Nous vous conseillerons par e-mail" } ] },
+    { cle: "renouvellement", titre: "Tous les combien changez-vous de linge de lit ?", options: [
+      { v: "1an", ico: "📅", t: "Chaque année ou presque", s: "J'aime changer d'ambiance" },
+      { v: "3ans", ico: "🗓️", t: "Tous les 2 à 3 ans", s: "Quand il commence à s'user" },
+      { v: "rarement", ico: "⏳", t: "Rarement", s: "Je garde mes draps longtemps" } ] }
+  ];
+  const PROFILS = {
+    chaude:   { nom: "Le Prince au sang chaud", texte: "Vous dormez au chaud : il vous faut une matière qui respire et évacue l'humidité.", coloris: "Écru", visuel: "v-ecru" },
+    temperee: { nom: "Le Monarque équilibré", texte: "Ni trop chaud, ni trop froid : vous cherchez un linge polyvalent, agréable en toute saison.", coloris: "Champagne", visuel: "v-or" },
+    fraiche:  { nom: "Le Seigneur frileux", texte: "Vous aimez vous blottir : un tissage dense et une couleur chaleureuse vous iront à merveille.", coloris: "Prune", visuel: "v-prune" }
+  };
+  let etape = 0, reponses = {};
+
+  function afficherQuestion() {
+    const q = QUESTIONS[etape];
+    document.getElementById("etape-texte").textContent = `Question ${etape + 1} sur ${QUESTIONS.length}`;
+    document.getElementById("barre").style.width = (etape / QUESTIONS.length * 100) + "%";
+    document.getElementById("question").innerHTML = `<h2>${q.titre}</h2><div class="options">${q.options.map(o =>
+      `<button class="option" data-v="${o.v}"><span class="ico">${o.ico}</span><span><strong>${o.t}</strong><small>${o.s}</small></span></button>`).join("")}</div>
+      ${etape ? '<button class="lien-retour" id="precedent">← Question précédente</button>' : ""}`;
+    document.querySelectorAll(".option").forEach(b => b.onclick = () => repondre(q.cle, b.dataset.v));
+    const prec = document.getElementById("precedent");
+    if (prec) prec.onclick = () => { etape--; afficherQuestion(); };
+  }
+
+  function repondre(cle, valeur) {
+    reponses[cle] = valeur;
+    suivre("diagnostic_reponse", { question: cle, reponse: valeur, etape: etape + 1 });
+    etape++;
+    if (etape < QUESTIONS.length) afficherQuestion(); else afficherResultat();
+  }
+
+  function afficherResultat() {
+    const profil = PROFILS[reponses.temperature];
+    const taille = reponses.matelas === "160x200" ? "160×200 · housse 240×260" : "140×190 · housse 220×240";
+    document.getElementById("barre").style.width = "100%";
+    document.getElementById("etape-texte").textContent = "Votre résultat";
+    document.getElementById("question").style.display = "none";
+    document.getElementById("resultat").style.display = "block";
+    document.getElementById("profil").textContent = "Votre profil";
+    document.getElementById("titre-resultat").textContent = profil.nom;
+    document.getElementById("texte-resultat").textContent = profil.texte;
+    document.getElementById("visuel-reco").className = "visuel " + profil.visuel;
+    document.getElementById("visuel-reco").innerHTML = ICONE;
+    document.getElementById("reco-detail").textContent =
+      `En percale de coton bio, coloris ${profil.coloris}, taille ${reponses.matelas === "autre" ? "sur mesure (nous vous contactons)" : taille}. ` +
+      `${euros(prixPrecommande(PRODUITS["parure-royale"].prix))} en précommande au lieu de ${euros(PRODUITS["parure-royale"].prix)}.`;
+    ecrire("dds_profil", { ...reponses, profil: profil.nom, date: new Date().toISOString() });
+    suivre("diagnostic_termine", { profil: profil.nom, ...reponses });
+  }
+
+  function recommencer() {
+    etape = 0; reponses = {};
+    document.getElementById("question").style.display = "block";
+    document.getElementById("resultat").style.display = "none";
+    afficherQuestion();
+  }
+
+  document.getElementById("lien-reco").onclick = () => suivre("diagnostic_clic_reco", { profil: PROFILS[reponses.temperature].nom });
+  document.getElementById("form-profil").addEventListener("submit", e => {
+    e.preventDefault();
+    suivre("diagnostic_email", { profil: PROFILS[reponses.temperature].nom });
+    e.target.hidden = true; document.getElementById("merci-profil").hidden = false;
+  });
+
+  suivre("diagnostic_debut");
+  afficherQuestion();
+</script>
+</body>
+</html>

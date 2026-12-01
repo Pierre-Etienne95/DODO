@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ma précommande · Le Dodo du Seigneur</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="images/logo.jpg">
+</head>
+<body>
+<main class="conteneur">
+  <h1 style="font-size:2.4rem;margin-top:2.5rem">Ma précommande</h1>
+  <div id="contenu"></div>
+</main>
+
+<script src="js/app.js"></script>
+<script>
+  const LIVRAISON_OFFERTE = 150, FRAIS = 6.9;
+
+  function afficher() {
+    const lignes = Panier.lignes();
+    const zone = document.getElementById("contenu");
+    if (!lignes.length) {
+      zone.innerHTML = `<div class="vide"><p>Votre panier est vide.</p><a class="btn btn-prune" href="index.html#collection">Découvrir la collection</a></div>`;
+      return;
+    }
+    const sousTotal = Panier.total();
+    const livraison = sousTotal >= LIVRAISON_OFFERTE ? 0 : FRAIS;
+    zone.innerHTML = `<div class="panier">
+      <div>${lignes.map((l, i) => {
+        const p = PRODUITS[l.id];
+        return `<div class="ligne"><div class="visuel ${p.visuel}">${ICONE}</div>
+          <div><strong>${p.nom}</strong><br><span style="color:var(--doux);font-size:.9rem">${l.taille} · ${l.coloris} · quantité ${l.qte}</span><br>
+          <button onclick="retirer(${i})">Retirer</button></div>
+          <strong>${euros(prixPrecommande(p.prix) * l.qte)}</strong></div>`;
+      }).join("")}</div>
+      <aside class="recap">
+        <h3>Récapitulatif</h3>
+        <div class="ligne-recap"><span>Sous-total (−15 % inclus)</span><span>${euros(sousTotal)}</span></div>
+        <div class="ligne-recap"><span>Livraison</span><span>${livraison ? euros(livraison) : "Offerte"}</span></div>
+        <div class="ligne-recap total"><span>Total</span><span>${euros(sousTotal + livraison)}</span></div>
+        ${livraison ? `<p style="font-size:.85rem;color:var(--doux);margin-top:.6rem">Plus que ${euros(LIVRAISON_OFFERTE - sousTotal)} pour la livraison offerte.</p>` : ""}
+        <form id="form-commande">
+          <input required placeholder="Prénom et nom" aria-label="Prénom et nom">
+          <input required type="email" placeholder="Adresse e-mail" aria-label="Adresse e-mail">
+          <input required placeholder="Code postal" aria-label="Code postal" pattern="[0-9]{5}">
+          <button class="btn btn-prune" type="submit">Confirmer ma précommande</button>
+          <p style="font-size:.8rem;color:var(--doux);margin:0">Site de démonstration : aucun paiement n'est demandé ni enregistré.</p>
+        </form>
+      </aside></div>`;
+    document.getElementById("form-commande").addEventListener("submit", confirmer);
+  }
+
+  function retirer(i) { Panier.retirer(i); suivre("remove_from_cart", { index: i }); afficher(); }
+
+  function confirmer(e) {
+    e.preventDefault();
+    const cp = e.target.elements[2].value;
+    suivre("purchase", {
+      transaction_id: "PRE-" + Date.now(), currency: "EUR", value: Panier.total(),
+      departement: cp.slice(0, 2),
+      items: Panier.lignes().map(l => ({ item_id: l.id, item_name: PRODUITS[l.id].nom, item_variant: `${l.taille} / ${l.coloris}`, quantity: l.qte }))
+    });
+    Panier.vider();
+    document.getElementById("contenu").innerHTML = `<div class="vide"><h2>Merci, votre précommande est enregistrée</h2>
+      <p>Vous recevrez un e-mail de confirmation. Expédition prévue au printemps, dès la fin de la production dans nos ateliers vosgiens.</p>
+      <a class="btn btn-or" href="index.html">Retour à l'accueil</a></div>`;
+  }
+
+  if (Panier.lignes().length) suivre("begin_checkout", { currency: "EUR", value: Panier.total() });
+  afficher();
+</script>
+</body>
+</html>
