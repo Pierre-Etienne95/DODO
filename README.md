@@ -16,7 +16,7 @@ Projet étudiant MDC 2026-2028. C'est un site statique (HTML, CSS, JavaScript) :
 ## Mettre le site en ligne (GitHub puis Vercel)
 
 1. **GitHub** : créez un dépôt (bouton *New repository*), par exemple `le-dodo-du-seigneur`, en public.
-2. Sur la page du dépôt, cliquez sur *uploading an existing file*. Glissez **le contenu** du dossier (les fichiers et les dossiers `css`, `js`, `images`), puis cliquez sur *Commit changes*.
+2. Sur la page du dépôt, cliquez sur *uploading an existing file*. Glissez **le contenu** du dossier (les fichiers et tous les fichiers (structure à plat)), puis cliquez sur *Commit changes*.
 3. **Vercel** : connectez-vous sur vercel.com avec votre compte GitHub, puis cliquez sur *Add New… > Project*.
 4. Choisissez le dépôt et cliquez sur *Import*. Laissez *Framework Preset* sur **Other** et ne remplissez aucune commande de build. Cliquez sur **Deploy**.
 5. Vous obtenez une adresse en `https://le-dodo-du-seigneur.vercel.app`. À chaque modification sur GitHub, Vercel republie le site automatiquement.

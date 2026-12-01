@@ -7,8 +7,8 @@
 <meta name="description" content="Linge de lit haut de gamme accessible, en percale de coton bio, tissé et confectionné dans les Vosges. Dormez comme un prince.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
-<link rel="icon" href="images/logo.jpg">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="logo.jpg">
 </head>
 <body>
 
@@ -24,7 +24,7 @@
           <a class="btn btn-contour" href="produit.html?id=parure-royale" onclick="suivre('cta_clic',{cta:'heros_parure'})">Découvrir la Parure Royale</a>
         </div>
       </div>
-      <img src="images/logo.jpg" alt="Logo Le Dodo du Seigneur : un oreiller couronné, « Dormez comme un prince »">
+      <img src="logo.jpg" alt="Logo Le Dodo du Seigneur : un oreiller couronné, « Dormez comme un prince »">
     </div>
   </section>
 
@@ -49,7 +49,7 @@
   <section class="histoire" id="histoire">
     <div class="conteneur">
       <div>
-        <img src="images/musee-vosges.jpg" alt="Cardeuse à coton ancienne exposée dans un musée du textile des Vosges" loading="lazy">
+        <img src="musee-vosges.jpg" alt="Cardeuse à coton ancienne exposée dans un musée du textile des Vosges" loading="lazy">
         <p class="legende">Cardeuse à coton · [Nom du musée], Vosges</p>
       </div>
       <div>
@@ -97,7 +97,7 @@
   </section>
 </main>
 
-<script src="js/app.js"></script>
+<script src="app.js"></script>
 <script>
   document.getElementById("grille").innerHTML = Object.keys(PRODUITS).map(carteProduit).join("");
   suivre("view_item_list", { item_list_name: "collection_accueil" });
